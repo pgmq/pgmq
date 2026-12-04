@@ -37,6 +37,7 @@ Supported on Postgres 15-18.
     - [Creating a queue](#creating-a-queue)
     - [Send two messages](#send-two-messages)
     - [Read messages](#read-messages)
+    - [Read messages with a vt lower bound](#read-messages-with-a-vt-lower-bound)
     - [Pop a message](#pop-a-message)
     - [Archive a message](#archive-a-message)
     - [Delete a message](#delete-a-message)
@@ -212,6 +213,34 @@ SELECT * FROM pgmq.read(
  msg_id | read_ct | enqueued_at | last_read_at | vt | message | headers 
 --------+---------+-------------+--------------+----+---------+---------
 ```
+
+### Read messages with a vt lower bound
+
+> [!WARNING]
+> `pgmq.read_with_vt_lower_bound()` is **not** a drop-in replacement for `pgmq.read()`. It returns messages in
+> `vt` order (not `msg_id` order), it skips visible messages whose `vt` is below the bound you pass, and it needs
+> the bound to be computed safely.
+
+When a long-running transaction or a stale replication slot holds the xmin horizon back, dead row versions pile up
+and `pgmq.read()` slows down in proportion to them. Passing a lower bound lets the read start at the recent row
+versions instead, skipping dead tuples. This can significantly mitigate the degradation in performance seen with the read query whilst the xmin horizon is held back. Compute the bound regularly (for example once a minute) and reuse it for the reads in between.
+
+```sql
+-- once a minute: the lowest vt in the queue, capped at now, minus a margin that covers your longest write transaction (for example bounded by transaction_timeout on Postgres 17+, or by your application's own transaction limits)
+SELECT pgmq.vt_lower_bound('my_queue', interval '1 minute');
+
+-- every read in between, with that value
+SELECT * FROM pgmq.read_with_vt_lower_bound(
+  queue_name     => 'my_queue',
+  vt             => 30,
+  qty            => 2,
+  vt_lower_bound => '2026-01-23 20:26:00-06'
+);
+```
+
+A message below the bound is delayed until the bound is recomputed, not lost. See the
+[function reference](docs/api/sql/functions.md#read_with_vt_lower_bound) for the details and the limits
+(not for FIFO / grouped reads, not supported on partitioned queues).
 
 ### Pop a message
 
