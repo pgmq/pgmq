@@ -501,7 +501,7 @@ Read 1 or more messages from a queue, ignoring every message whose `vt` is older
 
 !!! warning "This is not a drop-in replacement for `read()`"
     - **Messages are returned in `vt` order, not `msg_id` order.** Messages with the same `vt` (for example one `send_batch`) are returned in no guaranteed order. Redelivered messages are ordered by when they became visible again.
-    - **A visible message with `vt` below `vt_lower_bound` is not returned**, until a bound at or below its `vt` is passed. The message will be delayed until the a new lower bound value is calculated and used by the poller.
+    - **A visible message with `vt` below `vt_lower_bound` is not returned**, until a bound at or below its `vt` is passed. The message will be delayed until a new lower bound value is calculated and used by the poller.
     - **`vt_lower_bound` is required**, `NULL` is an error. Choosing a safe value is the poller's job see [vt_lower_bound](#vt_lower_bound).
     - **Do not use it for FIFO / grouped queues.** `read_grouped*` rely on `msg_id` order and must see every message to preserve ordering.
     - **It cannot be used on partitioned queues**, it raises an exception. Partitioned queues do not have an index on `vt`.
@@ -550,7 +550,7 @@ select * from pgmq.read_with_vt_lower_bound(
 (2 rows)
 ```
 
-In your polling client, compute the lower bound regularly (for example once a minute) and reuse that value for each read until the next time its computed. The cost of computing the lower bound grows with the number of dead tuples when xmin is held back, so it shouldn't be done too frequently.
+In your polling client, compute the lower bound regularly (for example once a minute) and reuse that value for each read until the next time it's computed. The cost of computing the lower bound grows with the number of dead tuples when xmin is held back, so it shouldn't be done too frequently.
 
 ```sql
 -- once a minute
