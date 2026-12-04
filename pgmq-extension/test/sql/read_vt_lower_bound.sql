@@ -102,6 +102,19 @@ END
 $$;
 SELECT pgmq.drop_queue('vt_bound_part');
 
+-- a consumer role with access to its queue table only, and not to pgmq.meta, can read like with read()
+SELECT pgmq.create('vt_bound_role');
+SELECT pgmq.send('vt_bound_role', '{"n": 1}', clock_timestamp() - interval '1 minute');
+CREATE ROLE pgmq_test_vt_bound_consumer;
+GRANT USAGE ON SCHEMA pgmq TO pgmq_test_vt_bound_consumer;
+GRANT SELECT, UPDATE ON pgmq.q_vt_bound_role TO pgmq_test_vt_bound_consumer;
+SET ROLE pgmq_test_vt_bound_consumer;
+SELECT msg_id FROM pgmq.read_with_vt_lower_bound('vt_bound_role', 30, 1, clock_timestamp() - interval '1 hour');
+RESET ROLE;
+SELECT pgmq.drop_queue('vt_bound_role');
+REVOKE USAGE ON SCHEMA pgmq FROM pgmq_test_vt_bound_consumer;
+DROP ROLE pgmq_test_vt_bound_consumer;
+
 -- pgmq.vt_lower_bound(): an empty queue gives now - margin
 SELECT pgmq.create('vt_bound_helper');
 SELECT pgmq.vt_lower_bound('vt_bound_helper', '1 minute')

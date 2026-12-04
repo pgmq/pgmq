@@ -630,9 +630,11 @@ BEGIN
         RAISE EXCEPTION 'vt_lower_bound must not be NULL, use pgmq.read() to read without a lower bound';
     END IF;
 
-    SELECT m.is_partitioned INTO partitioned
-    FROM pgmq.meta m
-    WHERE m.queue_name = read_with_vt_lower_bound.queue_name;
+    -- pg_catalog rather than pgmq.meta, so a consumer role does not need access to pgmq.meta
+    SELECT c.relkind = 'p' INTO partitioned
+    FROM pg_catalog.pg_class c
+    JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'pgmq' AND c.relname = qtable;
     IF partitioned THEN
         RAISE EXCEPTION 'pgmq.read_with_vt_lower_bound does not support partitioned queues, use pgmq.read()';
     END IF;
