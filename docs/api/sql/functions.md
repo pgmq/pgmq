@@ -495,6 +495,118 @@ Example:
 
 ---
 
+### read_with_vt_lower_bound
+
+Read 1 or more messages from a queue, ignoring every message whose `vt` is older than `vt_lower_bound`. It exists to keep reads cheap when the Postgres xmin horizon is held back (long-running transactions, stale replication slots, etc...), when dead tuples pile up and `read()` slows down in proportion to them. The vt specifies the amount of time in seconds that the message will be invisible to other consumers after reading, as in `read()`.
+
+!!! warning "This is not a drop-in replacement for `read()`"
+    - **Messages are returned in `vt` order, not `msg_id` order.** Messages with the same `vt` (for example one `send_batch`) are returned in no guaranteed order. Redelivered messages are ordered by when they became visible again.
+    - **A visible message with `vt` below `vt_lower_bound` is not returned**, until a bound at or below its `vt` is passed. The message will be delayed until a new lower bound value is calculated and used by the poller.
+    - **`vt_lower_bound` is required**, `NULL` is an error. Choosing a safe value is the poller's job see [vt_lower_bound](#vt_lower_bound).
+    - **Do not use it for FIFO / grouped queues.** `read_grouped*` rely on `msg_id` order and must see every message to preserve ordering.
+    - **It cannot be used on partitioned queues**, it raises an exception. Partitioned queues do not have an index on `vt`.
+
+<pre>
+ <code>
+pgmq.read_with_vt_lower_bound(
+    queue_name text,
+    vt integer,
+    qty integer,
+    vt_lower_bound timestamp with time zone,
+    conditional jsonb DEFAULT '{}')
+
+RETURNS SETOF <a href="../types/#message_record">pgmq.message_record</a>
+ </code>
+</pre>
+
+**Parameters:**
+
+| Parameter      | Type     | Description |
+| :---           |  :----   |  :--- |
+| queue_name     | text     | The name of the queue   |
+| vt             | integer  | Time in seconds that the message become invisible after reading |
+| qty            | integer  | The number of messages to read from the queue |
+| vt_lower_bound | timestamp with time zone | Messages with a `vt` below this are not read. Required, cannot be `NULL`. Compute it with [vt_lower_bound](#vt_lower_bound) |
+| conditional    | jsonb    | Filters the messages by their json content. Defaults to '{}' - no filtering. **This feature is experimental, and the API is subject to change in future releases**  |
+
+How it works: `read()` scans the `msg_id` primary key and filters on `vt <= clock_timestamp()`. Because `clock_timestamp()` is volatile it cannot be an index condition, so with the xmin horizon held back the scan walks past every dead tuple. Here the scan is the range from `vt_lower_bound` up to the time of the call on the queue's `vt` index, read in `vt` order, so it starts at the lower bound, thus skipping dead tuples below that bound. The current time is `clock_timestamp()` taken once when the function is called, so a message sent earlier in the same transaction is visible, as it is with `read()`.
+
+Examples:
+
+Read messages, recomputing the bound from the queue itself with a 1 minute margin
+
+```sql
+select * from pgmq.read_with_vt_lower_bound(
+    'my_queue', 30, 2,
+    pgmq.vt_lower_bound('my_queue', interval '1 minute')
+);
+```
+
+```text
+ msg_id | read_ct |          enqueued_at          |         last_read_at          |              vt               |       message        | headers 
+--------+---------+-------------------------------+-------------------------------+-------------------------------+----------------------+---------
+      7 |       1 | 2026-01-23 20:07:48.083773-06 | 2026-01-23 20:08:04.085665-06 | 2026-01-23 20:08:34.085665-06 | {"hello": "world_0"} | 
+      9 |       1 | 2026-01-23 20:07:48.083773-06 | 2026-01-23 20:08:04.08568-06  | 2026-01-23 20:08:34.08568-06  | {"hello": "world_1"} | 
+(2 rows)
+```
+
+In your polling client, compute the lower bound regularly (for example once a minute) and reuse that value for each read until the next time it's computed. The cost of computing the lower bound grows with the number of dead tuples when xmin is held back, so it shouldn't be done too frequently.
+
+```sql
+-- once a minute
+select pgmq.vt_lower_bound('my_queue', interval '1 minute');
+
+-- on every read, with the last value
+select * from pgmq.read_with_vt_lower_bound('my_queue', 30, 10, '2026-01-23 20:07:00-06');
+```
+
+---
+
+### vt_lower_bound
+
+Computes a `vt_lower_bound` for [read_with_vt_lower_bound](#read_with_vt_lower_bound): the lowest `vt` in the queue, capped at the current time, minus a margin.
+
+<pre>
+ <code>
+pgmq.vt_lower_bound(
+    queue_name text,
+    margin interval)
+
+RETURNS timestamp with time zone
+ </code>
+</pre>
+
+**Parameters:**
+
+| Parameter  | Type     | Description |
+| :---       |  :----   |  :--- |
+| queue_name | text     | The name of the queue   |
+| margin     | interval | How far below the lowest `vt` to put the bound, e.g. 1 minute. Must not be `NULL` or negative |
+
+The margin is to help cover these cases:
+
+- A message sent by a transaction that started before the bound was computed and commits after the bound was computed. `send()` sets `vt` when it runs, not at commit, so the margin should be at least as long as the longest transaction that writes to the queue (for example bounded by `transaction_timeout` on Postgres 17+, or by your application's own transaction limits).
+- A message whose `vt` is moved to the past, with a negative `set_vt()` or a `send()` with a past timestamp. `set_vt(queue, msg_id, 0)` is safe, because it sets `vt` to the current time.
+
+A message below the lower bound is not lost but it is skipped by `read_with_vt_lower_bound` until the bound is recomputed.
+
+The lowest `vt` is capped at the current time, so a queue that holds only delayed messages does not hide messages that are sent later. For an empty queue the result is the current time minus the margin. The bound comes from the database clock. Finding the lowest `vt` is itself slower while the xmin horizon is held back, which is why it is meant to run occasionally and not on every read.
+
+Example:
+
+```sql
+select pgmq.vt_lower_bound('my_queue', interval '1 minute');
+```
+
+```text
+        vt_lower_bound         
+-------------------------------
+ 2026-01-23 20:06:48.083773-06
+(1 row)
+```
+
+---
+
 ### read_grouped
 
 Read messages from a queue with AWS SQS FIFO-style batch retrieval behavior. This function attempts to return as many messages as possible from the same message group, filling the batch from the earliest available group first. Messages with the same FIFO group ID (specified in the `x-pgmq-group` header) will be processed in order. Messages without FIFO headers are treated as belonging to a default group.
