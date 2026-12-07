@@ -1304,6 +1304,8 @@ RETURNS pgmq.metrics_result
 | queue_visible_length | bigint | Number of messages currently visible (vt <= now) |
 | default_partition_length | bigint \| null | Estimated messages in the default partitions of the queue and its archive, which means partition maintenance is failing for this queue. Null for queues that are not partitioned |
 
+**Note:** `metrics()` reads the whole queue table to compute `queue_length`, `queue_visible_length` and the message ages, so its cost grows with the number of rows in the queue. In one measurement (PGMQ 1.13.2, Postgres 18.7, 2 vCPU VM, insert-only data after `VACUUM ANALYZE`, median of 5 warm runs) it took 6.5 ms at 100k rows, 48 ms at 1M rows and 321 ms at 5M rows. An index on `enqueued_at` does not speed it up: a BRIN index cannot serve `min` and `max`, and a btree index can, but the counts still need a full scan. At 5M rows `metrics()` took 323 ms with a BRIN index and 329 ms with a btree index. On large queues, call it at an interval that matches its cost rather than on every request. See [issue #170](https://github.com/pgmq/pgmq/issues/170) for the measurements.
+
 Example:
 
 ```sql
@@ -1318,6 +1320,8 @@ select * from pgmq.metrics('my_queue');
 ### metrics_all
 
 Get metrics for all existing queues.
+
+**Note:** `metrics_all()` runs `metrics()` once per queue, so the cost described under [metrics](#metrics) applies to every queue it reports.
 
 ```text
 pgmq.metrics_all()
