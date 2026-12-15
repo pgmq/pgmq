@@ -389,7 +389,7 @@ BEGIN
         (
             SELECT msg_id
             FROM pgmq.%I
-            WHERE vt <= clock_timestamp() AND CASE
+            WHERE vt <= $2 AND CASE
                 WHEN %L != '{}'::jsonb THEN (message @> %2$L)::integer
                 ELSE 1
             END = 1
@@ -408,7 +408,7 @@ BEGIN
         $QUERY$,
         qtable, conditional, qtable, pg_catalog.make_interval(secs => vt)
     );
-    RETURN QUERY EXECUTE sql USING qty;
+    RETURN QUERY EXECUTE sql USING qty, clock_timestamp();
 END;
 $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 

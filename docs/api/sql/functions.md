@@ -395,6 +395,8 @@ select * from pgmq.test_routing('logs.api.error');
 
 ### read
 
+Each call checks visibility against a single point in time. Messages that become visible during the scan are eligible on the next read.
+
 Read 1 or more messages from a queue. The VT specifies the amount of time in seconds that the message will be invisible to other consumers after reading.
 
 <pre>
