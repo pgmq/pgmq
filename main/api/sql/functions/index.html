@@ -19,7 +19,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -27,10 +27,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -3349,6 +3349,7 @@ RETURNS pgmq.metrics_result
 </tr>
 </tbody>
 </table>
+<p><strong>Note:</strong> <code>metrics()</code> reads the whole queue table to compute <code>queue_length</code>, <code>queue_visible_length</code> and the message ages, so its cost grows with the number of rows in the queue. In one measurement (PGMQ 1.13.2, Postgres 18.7, 2 vCPU VM, insert-only data after <code>VACUUM ANALYZE</code>, median of 5 warm runs) it took 6.5 ms at 100k rows, 48 ms at 1M rows and 321 ms at 5M rows. An index on <code>enqueued_at</code> does not speed it up: a BRIN index cannot serve <code>min</code> and <code>max</code>, and a btree index can, but the counts still need a full scan. At 5M rows <code>metrics()</code> took 323 ms with a BRIN index and 329 ms with a btree index. On large queues, call it at an interval that matches its cost rather than on every request. See <a href="https://github.com/pgmq/pgmq/issues/170">issue #170</a> for the measurements.</p>
 <p>Example:</p>
 <div class="codehilite"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="n">metrics</span><span class="p">(</span><span class="s1">'my_queue'</span><span class="p">);</span>
 <span class="w"> </span><span class="n">queue_name</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">queue_length</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">newest_msg_age_sec</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">oldest_msg_age_sec</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">total_messages</span><span class="w"> </span><span class="o">|</span><span class="w">          </span><span class="n">scrape_time</span>
@@ -3359,6 +3360,7 @@ RETURNS pgmq.metrics_result
 <hr />
 <h3 id="metrics_all">metrics_all<a class="headerlink" href="#metrics_all" title="Permanent link">&para;</a></h3>
 <p>Get metrics for all existing queues.</p>
+<p><strong>Note:</strong> <code>metrics_all()</code> runs <code>metrics()</code> once per queue, so the cost described under <a href="#metrics">metrics</a> applies to every queue it reports.</p>
 <div class="codehilite"><pre><span></span><code>pgmq.metrics_all()
 RETURNS SETOF pgmq.metrics_result
 </code></pre></div>
@@ -3710,10 +3712,10 @@ RETURNS void
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": [], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": [], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
