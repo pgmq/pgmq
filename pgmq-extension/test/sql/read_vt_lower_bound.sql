@@ -1,6 +1,6 @@
 -- pgmq.read_with_vt_lower_bound() and pgmq.vt_lower_bound()
--- Unlike pgmq.read(), the bounded read returns messages in vt order and skips every
--- message whose vt is below the bound.
+-- Unlike pgmq.read(), which picks the lowest msg_id first, the bounded read picks the lowest vt first
+-- and skips every message whose vt is below the bound.
 
 -- Stabilize output and ensure clean extension state
 SET client_min_messages = warning;
@@ -20,11 +20,13 @@ SELECT pgmq.send('vt_bound_q', '{"n": 1}', clock_timestamp() - interval '1 minut
 SELECT pgmq.send('vt_bound_q', '{"n": 2}', clock_timestamp() - interval '3 minutes');
 SELECT pgmq.send('vt_bound_q', '{"n": 3}', clock_timestamp() - interval '2 minutes');
 
--- THE DIFFERENCE FROM read(): read() returns msg_id order, the bounded read returns vt order
-SELECT msg_id FROM pgmq.read('vt_bound_std', 30, 3);
-SELECT msg_id FROM pgmq.read_with_vt_lower_bound('vt_bound_q', 30, 3, clock_timestamp() - interval '1 hour');
+-- THE DIFFERENCE FROM read(): read() picks the lowest msg_id first, the bounded read picks the lowest vt first
+SELECT msg_id FROM pgmq.read('vt_bound_std', 30, 1);
+SELECT msg_id FROM pgmq.read_with_vt_lower_bound('vt_bound_q', 30, 1, clock_timestamp() - interval '1 hour');
+SELECT msg_id FROM pgmq.read_with_vt_lower_bound('vt_bound_q', 30, 1, clock_timestamp() - interval '1 hour');
+SELECT msg_id FROM pgmq.read_with_vt_lower_bound('vt_bound_q', 30, 1, clock_timestamp() - interval '1 hour');
 
--- the vt set by that read is 30 seconds ahead, so the messages are invisible again
+-- the vt set by those reads is 30 seconds ahead, so the messages are invisible again
 SELECT count(*) FROM pgmq.read_with_vt_lower_bound('vt_bound_q', 30, 3, clock_timestamp() - interval '1 hour');
 SELECT pgmq.drop_queue('vt_bound_std');
 SELECT pgmq.drop_queue('vt_bound_q');
@@ -44,7 +46,8 @@ SELECT pgmq.send('vt_bound_cut', '{"n": 2}', clock_timestamp() - interval '3 min
 SELECT pgmq.send('vt_bound_cut', '{"n": 3}', clock_timestamp() - interval '2 minutes');
 
 -- bound at 150 seconds ago: msg_id 2 (vt 3 minutes ago) is skipped
-SELECT msg_id FROM pgmq.read_with_vt_lower_bound('vt_bound_cut', 0, 10, clock_timestamp() - interval '150 seconds');
+SELECT msg_id FROM pgmq.read_with_vt_lower_bound('vt_bound_cut', 0, 10, clock_timestamp() - interval '150 seconds')
+ ORDER BY msg_id;
 -- still there, still unread
 SELECT msg_id, read_ct FROM pgmq.q_vt_bound_cut WHERE vt < clock_timestamp() - interval '150 seconds';
 -- lower the bound and it is read

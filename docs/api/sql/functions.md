@@ -500,7 +500,7 @@ Example:
 Read 1 or more messages from a queue, ignoring every message whose `vt` is older than `vt_lower_bound`. It exists to keep reads cheap when the Postgres xmin horizon is held back (long-running transactions, stale replication slots, etc...), when dead tuples pile up and `read()` slows down in proportion to them. The vt specifies the amount of time in seconds that the message will be invisible to other consumers after reading, as in `read()`.
 
 !!! warning "This is not a drop-in replacement for `read()`"
-    - **Messages are returned in `vt` order, not `msg_id` order.** Messages with the same `vt` (for example one `send_batch`) are returned in no guaranteed order. Redelivered messages are ordered by when they became visible again.
+    - **Messages with the lowest `vt` are read first, not those with the lowest `msg_id`.** Redelivered messages are read in the order they became visible again. Which of several messages with the same `vt` (for example one `send_batch`) is read first is not defined.
     - **A visible message with `vt` below `vt_lower_bound` is not returned**, until a bound at or below its `vt` is passed. The message will be delayed until a new lower bound value is calculated and used by the poller.
     - **`vt_lower_bound` is required**, `NULL` is an error. Choosing a safe value is the poller's job see [vt_lower_bound](#vt_lower_bound).
     - **Do not use it for FIFO / grouped queues.** `read_grouped*` rely on `msg_id` order and must see every message to preserve ordering.

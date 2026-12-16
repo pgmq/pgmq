@@ -3,7 +3,7 @@
 SET LOCAL search_path = pg_catalog, pg_temp;
 
 -- Add pgmq.read_with_vt_lower_bound() and the pgmq.vt_lower_bound() helper: an opt-in
--- read that returns messages in vt order and ignores messages with a vt below a
+-- read that reads messages with the lowest vt first and ignores messages with a vt below a
 -- caller-supplied bound. Existing functions are unchanged.
 
 -- read_with_vt_lower_bound

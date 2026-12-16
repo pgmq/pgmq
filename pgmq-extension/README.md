@@ -217,9 +217,9 @@ SELECT * FROM pgmq.read(
 ### Read messages with a vt lower bound
 
 > [!WARNING]
-> `pgmq.read_with_vt_lower_bound()` is **not** a drop-in replacement for `pgmq.read()`. It returns messages in
-> `vt` order (not `msg_id` order), it skips visible messages whose `vt` is below the bound you pass, and it needs
-> the bound to be computed safely.
+> `pgmq.read_with_vt_lower_bound()` is **not** a drop-in replacement for `pgmq.read()`. It reads the messages with
+> the lowest `vt` first (not the lowest `msg_id`), it skips visible messages whose `vt` is below the bound you pass,
+> and it needs the bound to be computed safely.
 
 When a long-running transaction or a stale replication slot holds the xmin horizon back, dead row versions pile up
 and `pgmq.read()` slows down in proportion to them. Passing a lower bound lets the read start at the recent row
