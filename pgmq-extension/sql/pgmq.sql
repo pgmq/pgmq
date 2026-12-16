@@ -389,7 +389,10 @@ BEGIN
         (
             SELECT msg_id
             FROM pgmq.%I
-            WHERE vt <= $2 AND CASE
+            -- Check the vt index once. Keep the ordered claim independent
+            -- of how many visible rows the planner expects.
+            WHERE EXISTS (SELECT 1 FROM pgmq.%1$I WHERE vt <= $2)
+              AND vt <= clock_timestamp() AND CASE
                 WHEN %L != '{}'::jsonb THEN (message @> %2$L)::integer
                 ELSE 1
             END = 1
