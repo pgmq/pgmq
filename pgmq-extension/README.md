@@ -112,6 +112,10 @@ Community
 - [TypeScript (NodeJs + Prisma)](https://github.com/dvlkv/prisma-pgmq) 
 - [TypeScript (NodeJs + Midway.js)](https://github.com/waitingsong/pgmq-js)
 
+Community tools
+
+- [PGMQ Relay](https://github.com/lightsaway/pgmq-relay) forwards messages from PGMQ queues to Kafka, RabbitMQ, or NATS.
+
 ## SQL Examples
 
 ```bash
