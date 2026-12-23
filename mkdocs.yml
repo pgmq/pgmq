@@ -21,6 +21,7 @@ nav:
   - FIFO Queues: 'fifo-queues.md'
   - Partitioned Queues: 'partitioned-queues.md'
   - Topic Routing: 'topics.md'
+  - Conditional Reads: 'conditional-reads.md'
 markdown_extensions:
 - toc:
     permalink: true
