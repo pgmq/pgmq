@@ -11,7 +11,7 @@ license = "PostgreSQL"
 readme = "README.md"
 repository = "https://github.com/pgmq/pgmq"
 # Determined using `cargo msrv find --all-features`. See: https://github.com/foresterre/cargo-msrv
-rust-version = "1.94.0"
+rust-version = "1.98.1"
 
 [[bin]]
 name = "pgmq-cli"
