@@ -95,13 +95,13 @@ The filter uses jsonb containment (the Postgres `@>` operator). The table shows 
 | `{"shipping": {"country": "TR"}}` | 6 | Nested objects match by containment |
 | `{"total": 120}` | 6 | |
 | `{"total": "120"}` | none | The JSON type must match: a string is not a number |
-| `{"tags": "eu"}` | none | A string does not match an array |
+| `{"tags": "eu"}` | none | Under a key, a string does not match an array |
 | `{"trace": "x"}` | none | The key is absent |
-| `[]` | none | A filter that is not an object matches nothing |
+| `[]` | none | An array filter never matches an object message. |
 | `{}` | 1, 2, 3, 4, 5, 6 | No filtering |
 | `NULL` | 1, 2, 3, 4, 5, 6 | No filtering |
 
-An empty filter, and `NULL`, read everything. If your code builds the filter, check it is not empty before you call `read`.
+`{}` and `NULL` read everything. If your code builds the filter, check it is not one of these before you call `read`.
 
 ## Long polling with a filter
 
