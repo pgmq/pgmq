@@ -1,0 +1,1032 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../topics/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Conditional Reads - PGMQ</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#conditional-reads" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="PGMQ" class="md-header__button md-logo" aria-label="PGMQ" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            PGMQ
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Conditional Reads
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="indigo"  aria-label="dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="indigo"  aria-label="light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="PGMQ" class="md-nav__button md-logo" aria-label="PGMQ" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    PGMQ
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PGMQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SQL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    SQL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sql/types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/sql/functions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Functions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fifo-queues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FIFO Queues
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../partitioned-queues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partitioned Queues
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../topics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Topic Routing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conditional Reads
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conditional Reads
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-with-a-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading with a filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-matches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What matches
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#long-polling-with-a-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long polling with a filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indexes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-with-a-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading with a filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-matches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What matches
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#long-polling-with-a-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long polling with a filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#indexes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Indexes
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="conditional-reads">Conditional Reads<a class="headerlink" href="#conditional-reads" title="Permanent link">&para;</a></h1>
+<p><code>pgmq.read</code> and <code>pgmq.read_with_poll</code> take an optional <code>conditional jsonb</code> argument. Only messages whose <code>message</code> contains that JSON are read. All other messages are left alone.</p>
+<p>This feature is marked experimental in the <a href="../api/sql/functions/#read">function reference</a> and may change in a later release. The examples on this page were run on PGMQ 1.13.2 with Postgres 16, on a standard (non-partitioned) queue.</p>
+<h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="k">create</span><span class="p">(</span><span class="s1">'orders'</span><span class="p">);</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="n">send_batch</span><span class="p">(</span><span class="s1">'orders'</span><span class="p">,</span><span class="w"> </span><span class="nb">array</span><span class="p">[</span>
+<span class="w">  </span><span class="s1">'{"type": "invoice", "customer": "acme", "tags": ["paid", "eu"]}'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'{"type": "refund", "customer": "acme"}'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'{"type": "invoice", "customer": "globex", "tags": ["eu"]}'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'{"type": "invoice", "customer": "acme", "tags": ["draft"]}'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'{"type": "refund", "customer": "globex"}'</span><span class="p">,</span>
+<span class="w">  </span><span class="s1">'{"type": "invoice", "customer": "initech", "shipping": {"country": "TR"}, "total": 120}'</span>
+<span class="p">]::</span><span class="n">jsonb</span><span class="p">[]);</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code> send_batch
+------------
+          1
+          2
+          3
+          4
+          5
+          6
+(6 rows)
+</code></pre></div>
+
+<h2 id="reading-with-a-filter">Reading with a filter<a class="headerlink" href="#reading-with-a-filter" title="Permanent link">&para;</a></h2>
+<p>Read up to 10 invoices and hide them for 30 seconds:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="n">msg_id</span><span class="p">,</span><span class="w"> </span><span class="n">read_ct</span><span class="p">,</span><span class="w"> </span><span class="n">message</span>
+<span class="k">from</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="k">read</span><span class="p">(</span><span class="s1">'orders'</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="s1">'{"type": "invoice"}'</span><span class="p">)</span>
+<span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">msg_id</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code> msg_id | read_ct |                                         message
+--------+---------+-----------------------------------------------------------------------------------------
+      1 |       1 | {"tags": ["paid", "eu"], "type": "invoice", "customer": "acme"}
+      3 |       1 | {"tags": ["eu"], "type": "invoice", "customer": "globex"}
+      4 |       1 | {"tags": ["draft"], "type": "invoice", "customer": "acme"}
+      6 |       1 | {"type": "invoice", "total": 120, "customer": "initech", "shipping": {"country": "TR"}}
+(4 rows)
+</code></pre></div>
+
+<p>The refunds were not touched:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="n">msg_id</span><span class="p">,</span><span class="w"> </span><span class="n">read_ct</span><span class="p">,</span><span class="w"> </span><span class="n">vt</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">clock_timestamp</span><span class="p">()</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="n">hidden</span>
+<span class="k">from</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="n">q_orders</span>
+<span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">msg_id</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code> msg_id | read_ct | hidden
+--------+---------+--------
+      1 |       1 | t
+      2 |       0 | f
+      3 |       1 | t
+      4 |       1 | t
+      5 |       0 | f
+      6 |       1 | t
+(6 rows)
+</code></pre></div>
+
+<p>What the filter does:</p>
+<ul>
+<li>Messages that do not match keep their <code>read_ct</code> and <code>vt</code>. Other consumers can read them.</li>
+<li>A message that matches is hidden for <code>vt</code> seconds from every consumer, whatever filter they use.</li>
+<li><code>qty</code> counts matching messages only. Asking for 2 invoices returns the 2 oldest visible invoices, even when refunds sit between them.</li>
+<li>Matching messages are picked by ascending <code>msg_id</code>. The rows of one call are not guaranteed to come back in that order, so sort the result if you need it.</li>
+<li>The filter is matched against <code>message</code> only. It never looks at <code>headers</code>.</li>
+<li>A message that no reader's filter matches stays in the queue until a reader with a matching filter, or with no filter, takes it.</li>
+</ul>
+<h2 id="what-matches">What matches<a class="headerlink" href="#what-matches" title="Permanent link">&para;</a></h2>
+<p>The filter uses jsonb containment (the Postgres <code>@&gt;</code> operator). The table shows which messages from the setup above each filter reads.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Filter</th>
+<th style="text-align: left;">Reads msg_id</th>
+<th style="text-align: left;">Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>{"customer": "acme", "type": "refund"}</code></td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Every key must match</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{"tags": ["eu"]}</code></td>
+<td style="text-align: left;">1, 3</td>
+<td style="text-align: left;">The message array must contain every filter element</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{"tags": ["eu", "paid"]}</code></td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Element order does not matter</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{"tags": []}</code></td>
+<td style="text-align: left;">1, 3, 4</td>
+<td style="text-align: left;">Any message that has an array under <code>tags</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{"shipping": {"country": "TR"}}</code></td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">Nested objects match by containment</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{"total": 120}</code></td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{"total": "120"}</code></td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">The JSON type must match: a string is not a number</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{"tags": "eu"}</code></td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">Under a key, a string does not match an array</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{"trace": "x"}</code></td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">The key is absent</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>[]</code></td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">An array filter never matches an object message.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{}</code></td>
+<td style="text-align: left;">1, 2, 3, 4, 5, 6</td>
+<td style="text-align: left;">No filtering</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>NULL</code></td>
+<td style="text-align: left;">1, 2, 3, 4, 5, 6</td>
+<td style="text-align: left;">No filtering</td>
+</tr>
+</tbody>
+</table>
+<p><code>{}</code> and <code>NULL</code> read everything. If your code builds the filter, check it is not one of these before you call <code>read</code>.</p>
+<h2 id="long-polling-with-a-filter">Long polling with a filter<a class="headerlink" href="#long-polling-with-a-filter" title="Permanent link">&para;</a></h2>
+<p><code>read_with_poll</code> applies the filter on every poll. It returns as soon as one poll reads a matching message. Messages that do not match never end the wait. With no match, it returns no rows after <code>max_poll_seconds</code>.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="n">msg_id</span><span class="p">,</span><span class="w"> </span><span class="n">message</span>
+<span class="k">from</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="n">read_with_poll</span><span class="p">(</span><span class="s1">'orders'</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">100</span><span class="p">,</span><span class="w"> </span><span class="s1">'{"type": "refund"}'</span><span class="p">);</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code> msg_id |                message
+--------+----------------------------------------
+      2 | {"type": "refund", "customer": "acme"}
+(1 row)
+</code></pre></div>
+
+<p>Name the arguments to skip the ones you do not need. This call waits one second and finds nothing:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="n">msg_id</span>
+<span class="k">from</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="n">read_with_poll</span><span class="p">(</span><span class="s1">'orders'</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">max_poll_seconds</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">conditional</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s1">'{"type": "quote"}'</span><span class="p">);</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code> msg_id
+--------
+(0 rows)
+</code></pre></div>
+
+<h2 id="indexes">Indexes<a class="headerlink" href="#indexes" title="Permanent link">&para;</a></h2>
+<p>Only <code>read</code> and <code>read_with_poll</code> take a filter. The FIFO reads (<code>read_grouped</code> and its variants) do not.</p>
+<p>Both functions run the same statement: scan the queue table in <code>msg_id</code> order, skip rows that are hidden or do not match, and stop after <code>qty</code> rows. The filter is checked row by row, so the cost grows with the number of non-matching messages ahead of the matches.</p>
+<p>Take a queue of 100,000 messages in which every 1,000th message is a <code>signup</code> and the rest are <code>click</code>:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="k">create</span><span class="p">(</span><span class="s1">'events'</span><span class="p">);</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="k">select</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="p">(</span>
+<span class="w">  </span><span class="k">select</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="n">send_batch</span><span class="p">(</span><span class="s1">'events'</span><span class="p">,</span><span class="w"> </span><span class="n">array_agg</span><span class="p">(</span>
+<span class="w">    </span><span class="n">jsonb_build_object</span><span class="p">(</span><span class="s1">'kind'</span><span class="p">,</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="k">when</span><span class="w"> </span><span class="k">g</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="s1">'signup'</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'click'</span><span class="w"> </span><span class="k">end</span><span class="p">,</span><span class="w"> </span><span class="s1">'n'</span><span class="p">,</span><span class="w"> </span><span class="k">g</span><span class="p">)</span>
+<span class="w">  </span><span class="p">))</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">generate_series</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">100000</span><span class="p">)</span><span class="w"> </span><span class="k">g</span>
+<span class="p">)</span><span class="w"> </span><span class="n">s</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code> count
+--------
+ 100000
+(1 row)
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="k">analyze</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="n">q_events</span><span class="p">;</span>
+</code></pre></div>
+
+<p>This is the statement <code>read</code> runs for <code>'{"kind": "signup"}'</code>, with the filter written in:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">explain</span><span class="w"> </span><span class="p">(</span><span class="k">analyze</span><span class="p">,</span><span class="w"> </span><span class="n">costs</span><span class="w"> </span><span class="k">off</span><span class="p">,</span><span class="w"> </span><span class="n">timing</span><span class="w"> </span><span class="k">off</span><span class="p">,</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="k">off</span><span class="p">)</span>
+<span class="k">select</span><span class="w"> </span><span class="n">msg_id</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="n">q_events</span>
+<span class="k">where</span><span class="w"> </span><span class="n">vt</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">clock_timestamp</span><span class="p">()</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="p">(</span><span class="n">message</span><span class="w"> </span><span class="o">@&gt;</span><span class="w"> </span><span class="s1">'{"kind": "signup"}'</span><span class="p">)::</span><span class="nb">integer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">msg_id</span><span class="w"> </span><span class="k">limit</span><span class="w"> </span><span class="mi">10</span>
+<span class="k">for</span><span class="w"> </span><span class="k">update</span><span class="w"> </span><span class="n">skip</span><span class="w"> </span><span class="n">locked</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>                                                   QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=10 loops=1)
+   -&gt;  LockRows (actual rows=10 loops=1)
+         -&gt;  Index Scan using q_events_pkey on q_events (actual rows=10 loops=1)
+               Filter: ((vt &lt;= clock_timestamp()) AND (((message @&gt; '{"kind": "signup"}'::jsonb))::integer = 1))
+               Rows Removed by Filter: 9990
+(5 rows)
+</code></pre></div>
+
+<p>Finding 10 signups took a walk over 10,000 rows. The usual indexes do not change this plan:</p>
+<ul>
+<li>A GIN index on <code>message</code>, with either <code>jsonb_ops</code> or <code>jsonb_path_ops</code>.</li>
+<li>A btree index on <code>(message-&gt;&gt;'kind')</code>.</li>
+<li>A partial index with <code>where message @&gt; '{"kind": "signup"}'</code>.</li>
+</ul>
+<p>The filter inside <code>read</code> is wrapped in <code>(...)::integer = 1</code>, so the planner cannot match it to these indexes. A partial index whose predicate is written the same way is matched:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">create</span><span class="w"> </span><span class="k">index</span><span class="w"> </span><span class="n">events_signup_idx</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="n">q_events</span><span class="w"> </span><span class="p">(</span><span class="n">msg_id</span><span class="p">)</span>
+<span class="k">where</span><span class="w"> </span><span class="p">((</span><span class="n">message</span><span class="w"> </span><span class="o">@&gt;</span><span class="w"> </span><span class="s1">'{"kind": "signup"}'</span><span class="p">::</span><span class="n">jsonb</span><span class="p">)::</span><span class="nb">integer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="k">analyze</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="n">q_events</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="k">explain</span><span class="w"> </span><span class="p">(</span><span class="k">analyze</span><span class="p">,</span><span class="w"> </span><span class="n">costs</span><span class="w"> </span><span class="k">off</span><span class="p">,</span><span class="w"> </span><span class="n">timing</span><span class="w"> </span><span class="k">off</span><span class="p">,</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="k">off</span><span class="p">)</span>
+<span class="k">select</span><span class="w"> </span><span class="n">msg_id</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">pgmq</span><span class="p">.</span><span class="n">q_events</span>
+<span class="k">where</span><span class="w"> </span><span class="n">vt</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">clock_timestamp</span><span class="p">()</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="p">(</span><span class="n">message</span><span class="w"> </span><span class="o">@&gt;</span><span class="w"> </span><span class="s1">'{"kind": "signup"}'</span><span class="p">)::</span><span class="nb">integer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">msg_id</span><span class="w"> </span><span class="k">limit</span><span class="w"> </span><span class="mi">10</span>
+<span class="k">for</span><span class="w"> </span><span class="k">update</span><span class="w"> </span><span class="n">skip</span><span class="w"> </span><span class="n">locked</span><span class="p">;</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>                                                   QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------
+ Limit (actual rows=10 loops=1)
+   -&gt;  LockRows (actual rows=10 loops=1)
+         -&gt;  Index Scan using events_signup_idx on q_events (actual rows=10 loops=1)
+               Filter: ((vt &lt;= clock_timestamp()) AND (((message @&gt; '{"kind": "signup"}'::jsonb))::integer = 1))
+(4 rows)
+</code></pre></div>
+
+<p><code>pgmq.read('events', 30, 10, '{"kind": "signup"}')</code> uses this index too. Limits of this approach:</p>
+<ul>
+<li>The index serves one filter value. Write the filter in the index the same way you pass it to <code>read</code>, and create one index per filter you use often.</li>
+<li>It pays off when the filter is selective and the matches are spread through a large queue. For a filter that matches most messages, the plain scan already stops early.</li>
+<li>The <code>::integer = 1</code> form is how <code>read</code> is written today, not a documented interface. After you upgrade PGMQ, run the <code>explain</code> again to check that the index is still used.</li>
+<li>If a consumer always wants the same slice of a large queue, sending that slice to its own queue (see <a href="../topics/">Topic Routing</a>) leaves no other messages to skip.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
