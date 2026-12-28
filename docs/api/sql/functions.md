@@ -395,6 +395,8 @@ select * from pgmq.test_routing('logs.api.error');
 
 ### read
 
+If no messages are visible at the initial check, the call returns immediately. Messages that become visible afterward can be picked up by the next call.
+
 Read 1 or more messages from a queue. The VT specifies the amount of time in seconds that the message will be invisible to other consumers after reading.
 
 <pre>
