@@ -934,7 +934,7 @@ BEGIN
         WITH q_summary AS (
             SELECT
                 count(*) as queue_length,
-                count(CASE WHEN vt <= NOW() THEN 1 END) as queue_visible_length,
+                count(CASE WHEN vt <= $1 THEN 1 END) as queue_visible_length,
                 EXTRACT(epoch FROM (NOW() - max(enqueued_at)))::int as newest_msg_age_sec,
                 EXTRACT(epoch FROM (NOW() - min(enqueued_at)))::int as oldest_msg_age_sec,
                 NOW() as scrape_time
@@ -959,7 +959,8 @@ BEGIN
         $QUERY$,
         qtable, qtable || '_msg_id_seq', queue_name, default_partition_length
     );
-    EXECUTE query INTO result_row;
+    -- The clock that read() uses, so that both agree inside a transaction.
+    EXECUTE query INTO result_row USING clock_timestamp();
     RETURN result_row;
 END;
 $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;

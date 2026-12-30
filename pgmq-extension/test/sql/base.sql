@@ -120,6 +120,19 @@ SELECT pgmq.create_partitioned('test_duration_queue', '5 seconds', '10 seconds')
 -- CREATE with 10 messages per partition, 20 messages retention
 SELECT pgmq.create_partitioned('test_numeric_queue', '10 seconds', '20 seconds');
 
+-- Immediate sends are readable before commit, delayed sends are not.
+DO $$
+BEGIN
+    PERFORM pgmq.create('test_visibility_clock');
+    PERFORM pgmq.send('test_visibility_clock', '1');
+    PERFORM pgmq.send('test_visibility_clock', '2', 3600);
+    IF (pgmq.metrics('test_visibility_clock')).queue_visible_length IS DISTINCT FROM 1 THEN
+        RAISE EXCEPTION 'wrong visibility count after send';
+    END IF;
+    PERFORM pgmq.drop_queue('test_visibility_clock');
+END;
+$$;
+
 -- create a queue for metrics
 SELECT pgmq.create('test_metrics_queue');
 
