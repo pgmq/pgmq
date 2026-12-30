@@ -9,8 +9,6 @@ A lightweight message queue. Like [AWS SQS](https://aws.amazon.com/sqs/) and [RS
 
 **Source**: https://github.com/pgmq/pgmq
 
-> **Using `tembo-pgmq-python`?** That package is no longer maintained. The Python client is now published as [`pgmq`](https://pypi.org/project/pgmq/). To switch, install `pgmq` and import from `pgmq` instead of `tembo_pgmq_python`. Some methods behave differently, so check the [backward compatibility notes](https://pgmq.github.io/pgmq-py/latest/backward_compatibility/) when you upgrade.
-
 <img src="https://github.com/user-attachments/assets/3e6d23c5-83fa-4c4a-98ae-77f305e3cd5c" width="75%" alt="pgmq demo gif">
 
 ## Features
@@ -90,6 +88,7 @@ To update PGMQ versions, follow the instructions in [UPDATING.md](pgmq-extension
 - [Rust](https://github.com/pgmq/pgmq/tree/main/pgmq-rs)
 - [Python](https://github.com/pgmq/pgmq-py)
   - **Documentation**: https://pgmq.github.io/pgmq-py/ 
+  - **Using `tembo-pgmq-python`?** That package is no longer maintained. The Python client is now published as [`pgmq`](https://pypi.org/project/pgmq/). To switch, install `pgmq` and import from `pgmq` instead of `tembo_pgmq_python`. Some methods behave differently, so check the [backward compatibility notes](https://pgmq.github.io/pgmq-py/latest/backward_compatibility/) when you upgrade.
 
 Community
 
