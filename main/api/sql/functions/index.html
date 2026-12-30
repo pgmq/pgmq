@@ -3367,7 +3367,7 @@ RETURNS pgmq.metrics_result
 <tr>
 <td style="text-align: left;">queue_visible_length</td>
 <td style="text-align: left;">bigint</td>
-<td style="text-align: left;">Number of messages currently visible (vt &lt;= now)</td>
+<td style="text-align: left;">Number of messages currently visible, including those sent earlier in the same transaction</td>
 </tr>
 <tr>
 <td style="text-align: left;">default_partition_length</td>
@@ -3435,7 +3435,7 @@ RETURNS SETOF pgmq.metrics_result
 <tr>
 <td style="text-align: left;">queue_visible_length</td>
 <td style="text-align: left;">bigint</td>
-<td style="text-align: left;">Number of messages currently visible (vt &lt;= now)</td>
+<td style="text-align: left;">Number of messages currently visible, including those sent earlier in the same transaction</td>
 </tr>
 <tr>
 <td style="text-align: left;">default_partition_length</td>
