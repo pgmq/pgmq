@@ -1974,6 +1974,112 @@ SELECT pgmq.drop_queue('test_premake_plain');
  t
 (1 row)
 
+-- test_read_headers: read() and read_with_poll() merge `headers` into the headers of the messages they read
+SELECT pgmq.create('test_read_headers');
+ create 
+--------
+ 
+(1 row)
+
+SELECT * FROM pgmq.send('test_read_headers', '1');
+ send 
+------
+    1
+(1 row)
+
+SELECT * FROM pgmq.send('test_read_headers', '2', '{"trace_id": "abc", "worker_id": "old"}'::jsonb);
+ send 
+------
+    2
+(1 row)
+
+-- only one signature of each function, so old calls cannot be ambiguous
+SELECT proname, pronargs FROM pg_proc
+ WHERE pronamespace = 'pgmq'::regnamespace AND proname IN ('read', 'read_with_poll') ORDER BY proname;
+    proname     | pronargs 
+----------------+----------
+ read           |        5
+ read_with_poll |        7
+(2 rows)
+
+-- without the new argument the headers are not touched
+SELECT msg_id, headers FROM pgmq.read('test_read_headers', 0, 2) ORDER BY msg_id;
+ msg_id |                 headers                 
+--------+-----------------------------------------
+      1 | 
+      2 | {"trace_id": "abc", "worker_id": "old"}
+(2 rows)
+
+-- a message without headers gets them set
+SELECT msg_id, headers FROM pgmq.read('test_read_headers', 0, 1, '{}', '{"worker_id": "w1"}');
+ msg_id |       headers       
+--------+---------------------
+      1 | {"worker_id": "w1"}
+(1 row)
+
+-- existing headers are merged, the new value wins on the same key
+SELECT msg_id, headers FROM pgmq.read('test_read_headers', 0, 2, headers => '{"worker_id": "w2"}') ORDER BY msg_id;
+ msg_id |                headers                 
+--------+----------------------------------------
+      1 | {"worker_id": "w2"}
+      2 | {"trace_id": "abc", "worker_id": "w2"}
+(2 rows)
+
+-- the merged headers are stored, and NULL leaves them as they are
+SELECT msg_id, headers FROM pgmq.read('test_read_headers', 0, 2, '{}', NULL) ORDER BY msg_id;
+ msg_id |                headers                 
+--------+----------------------------------------
+      1 | {"worker_id": "w2"}
+      2 | {"trace_id": "abc", "worker_id": "w2"}
+(2 rows)
+
+-- messages rejected by the conditional are not updated
+SELECT msg_id, headers FROM pgmq.read('test_read_headers', 0, 2, '2', '{"filtered": true}');
+ msg_id |                         headers                          
+--------+----------------------------------------------------------
+      2 | {"filtered": true, "trace_id": "abc", "worker_id": "w2"}
+(1 row)
+
+SELECT msg_id, headers FROM pgmq.q_test_read_headers ORDER BY msg_id;
+ msg_id |                         headers                          
+--------+----------------------------------------------------------
+      1 | {"worker_id": "w2"}
+      2 | {"filtered": true, "trace_id": "abc", "worker_id": "w2"}
+(2 rows)
+
+-- read_with_poll
+SELECT msg_id, headers FROM pgmq.read_with_poll('test_read_headers', 0, 1, 1, 100, '{}', '{"worker_id": "w3"}');
+ msg_id |       headers       
+--------+---------------------
+      1 | {"worker_id": "w3"}
+(1 row)
+
+SELECT msg_id, headers FROM pgmq.read_with_poll('test_read_headers', 30, 2, headers => '{"attempt": 2}') ORDER BY msg_id;
+ msg_id |                                headers                                 
+--------+------------------------------------------------------------------------
+      1 | {"attempt": 2, "worker_id": "w3"}
+      2 | {"attempt": 2, "filtered": true, "trace_id": "abc", "worker_id": "w2"}
+(2 rows)
+
+-- no visible message
+SELECT msg_id, headers FROM pgmq.read_with_poll('test_read_headers', 30, 1, 1, 100, '{}', '{"worker_id": "w4"}');
+ msg_id | headers 
+--------+---------
+(0 rows)
+
+SELECT msg_id, headers FROM pgmq.q_test_read_headers ORDER BY msg_id;
+ msg_id |                                headers                                 
+--------+------------------------------------------------------------------------
+      1 | {"attempt": 2, "worker_id": "w3"}
+      2 | {"attempt": 2, "filtered": true, "trace_id": "abc", "worker_id": "w2"}
+(2 rows)
+
+SELECT pgmq.drop_queue('test_read_headers');
+ drop_queue 
+------------
+ t
+(1 row)
+
 --Cleanup tests
 DROP EXTENSION pgmq CASCADE;
 DROP EXTENSION pg_partman CASCADE;

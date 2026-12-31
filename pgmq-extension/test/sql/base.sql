@@ -809,6 +809,32 @@ SELECT pgmq.drop_queue('test_premake_default');
 SELECT pgmq.drop_queue('test_premake_custom');
 SELECT pgmq.drop_queue('test_premake_plain');
 
+-- test_read_headers: read() and read_with_poll() merge `headers` into the headers of the messages they read
+SELECT pgmq.create('test_read_headers');
+SELECT * FROM pgmq.send('test_read_headers', '1');
+SELECT * FROM pgmq.send('test_read_headers', '2', '{"trace_id": "abc", "worker_id": "old"}'::jsonb);
+-- only one signature of each function, so old calls cannot be ambiguous
+SELECT proname, pronargs FROM pg_proc
+ WHERE pronamespace = 'pgmq'::regnamespace AND proname IN ('read', 'read_with_poll') ORDER BY proname;
+-- without the new argument the headers are not touched
+SELECT msg_id, headers FROM pgmq.read('test_read_headers', 0, 2) ORDER BY msg_id;
+-- a message without headers gets them set
+SELECT msg_id, headers FROM pgmq.read('test_read_headers', 0, 1, '{}', '{"worker_id": "w1"}');
+-- existing headers are merged, the new value wins on the same key
+SELECT msg_id, headers FROM pgmq.read('test_read_headers', 0, 2, headers => '{"worker_id": "w2"}') ORDER BY msg_id;
+-- the merged headers are stored, and NULL leaves them as they are
+SELECT msg_id, headers FROM pgmq.read('test_read_headers', 0, 2, '{}', NULL) ORDER BY msg_id;
+-- messages rejected by the conditional are not updated
+SELECT msg_id, headers FROM pgmq.read('test_read_headers', 0, 2, '2', '{"filtered": true}');
+SELECT msg_id, headers FROM pgmq.q_test_read_headers ORDER BY msg_id;
+-- read_with_poll
+SELECT msg_id, headers FROM pgmq.read_with_poll('test_read_headers', 0, 1, 1, 100, '{}', '{"worker_id": "w3"}');
+SELECT msg_id, headers FROM pgmq.read_with_poll('test_read_headers', 30, 2, headers => '{"attempt": 2}') ORDER BY msg_id;
+-- no visible message
+SELECT msg_id, headers FROM pgmq.read_with_poll('test_read_headers', 30, 1, 1, 100, '{}', '{"worker_id": "w4"}');
+SELECT msg_id, headers FROM pgmq.q_test_read_headers ORDER BY msg_id;
+SELECT pgmq.drop_queue('test_read_headers');
+
 --Cleanup tests
 DROP EXTENSION pgmq CASCADE;
 DROP EXTENSION pg_partman CASCADE;

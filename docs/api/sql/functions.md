@@ -403,7 +403,8 @@ pgmq.read(
     queue_name text,
     vt integer,
     qty integer,
-    conditional jsonb DEFAULT '{}')
+    conditional jsonb DEFAULT '{}',
+    headers jsonb DEFAULT NULL)
 
 RETURNS SETOF <a href="../types/#message_record">pgmq.message_record</a>
  </code>
@@ -417,6 +418,7 @@ RETURNS SETOF <a href="../types/#message_record">pgmq.message_record</a>
 | vt          | integer  | Time in seconds that the message become invisible after reading |
 | qty         | integer  | The number of messages to read from the queue |
 | conditional | jsonb    | Filters the messages by their json content. Defaults to '{}' - no filtering. **This feature is experimental, and the API is subject to change in future releases**. See [Conditional Reads](../../conditional-reads.md)  |
+| headers     | jsonb    | Merged into the headers of the messages that are read: the new value wins on the same key. Defaults to NULL - headers are not changed. |
 
 Examples:
 
@@ -448,6 +450,12 @@ select * from pgmq.read('my_queue', 10, 2, '{"hello": "world_1"}');
 (2 rows)
 ```
 
+Add to the headers of the message while reading it
+
+```sql
+select * from pgmq.read('my_queue', 10, 1, headers => '{"worker_id": "foo"}');
+```
+
 ---
 
 ### read_with_poll
@@ -464,7 +472,8 @@ Same as read(). Also provides convenient long-poll functionality.
     qty integer,
     max_poll_seconds integer DEFAULT 5,
     poll_interval_ms integer DEFAULT 100,
-    conditional jsonb DEFAULT '{}'
+    conditional jsonb DEFAULT '{}',
+    headers jsonb DEFAULT NULL
 )
 RETURNS SETOF <a href="../types/#message_record">pgmq.message_record</a>
  </code>
@@ -480,6 +489,7 @@ RETURNS SETOF <a href="../types/#message_record">pgmq.message_record</a>
 | max_poll_seconds   | integer        | Time in seconds to wait for new messages to reach the queue. Defaults to 5.      |
 | poll_interval_ms   | integer        | Milliseconds between the internal poll operations. Defaults to 100.      |
 | conditional | jsonb    | Filters the messages by their json content. Defaults to '{}' - no filtering. **This feature is experimental, and the API is subject to change in future releases**. See [Conditional Reads](../../conditional-reads.md) |
+| headers     | jsonb    | Merged into the headers of the messages that are read: the new value wins on the same key. Defaults to NULL - headers are not changed. |
 
 Example:
 
