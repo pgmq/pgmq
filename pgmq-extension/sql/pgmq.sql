@@ -376,7 +376,8 @@ CREATE FUNCTION pgmq.read(
     queue_name TEXT,
     vt INTEGER,
     qty INTEGER,
-    conditional JSONB DEFAULT '{}'
+    conditional JSONB DEFAULT '{}',
+    headers JSONB DEFAULT NULL
 )
 RETURNS SETOF pgmq.message_record AS $$
 DECLARE
@@ -401,14 +402,18 @@ BEGIN
         SET
             last_read_at = clock_timestamp(),
             vt = clock_timestamp() + %L,
-            read_ct = read_ct + 1
+            read_ct = read_ct + 1,
+            headers = CASE
+                WHEN $2 IS NULL THEN m.headers
+                ELSE COALESCE(m.headers, '{}'::jsonb) || $2
+            END
         FROM cte
         WHERE m.msg_id = cte.msg_id
         RETURNING m.msg_id, m.read_ct, m.enqueued_at, m.last_read_at, m.vt, m.message, m.headers;
         $QUERY$,
         qtable, conditional, qtable, pg_catalog.make_interval(secs => vt)
     );
-    RETURN QUERY EXECUTE sql USING qty;
+    RETURN QUERY EXECUTE sql USING qty, headers;
 END;
 $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 
@@ -554,7 +559,8 @@ CREATE FUNCTION pgmq.read_with_poll(
     qty INTEGER,
     max_poll_seconds INTEGER DEFAULT 5,
     poll_interval_ms INTEGER DEFAULT 100,
-    conditional JSONB DEFAULT '{}'
+    conditional JSONB DEFAULT '{}',
+    headers JSONB DEFAULT NULL
 )
 RETURNS SETOF pgmq.message_record AS $$
 DECLARE
@@ -587,7 +593,11 @@ BEGIN
           SET
               last_read_at = clock_timestamp(),
               vt = clock_timestamp() + %L,
-              read_ct = read_ct + 1
+              read_ct = read_ct + 1,
+              headers = CASE
+                  WHEN $2 IS NULL THEN m.headers
+                  ELSE COALESCE(m.headers, '{}'::jsonb) || $2
+              END
           FROM cte
           WHERE m.msg_id = cte.msg_id
           RETURNING m.msg_id, m.read_ct, m.enqueued_at, m.last_read_at, m.vt, m.message, m.headers;
@@ -596,7 +606,7 @@ BEGIN
       );
 
       FOR r IN
-        EXECUTE sql USING qty
+        EXECUTE sql USING qty, headers
       LOOP
         RETURN NEXT r;
       END LOOP;
