@@ -416,7 +416,7 @@ RETURNS SETOF <a href="../types/#message_record">pgmq.message_record</a>
 | queue_name  | text     | The name of the queue   |
 | vt          | integer  | Time in seconds that the message become invisible after reading |
 | qty         | integer  | The number of messages to read from the queue |
-| conditional | jsonb    | Filters the messages by their json content. Defaults to '{}' - no filtering. **This feature is experimental, and the API is subject to change in future releases**  |
+| conditional | jsonb    | Filters the messages by their json content. Defaults to '{}' - no filtering. **This feature is experimental, and the API is subject to change in future releases**. See [Conditional Reads](../../conditional-reads.md)  |
 
 Examples:
 
@@ -479,11 +479,12 @@ RETURNS SETOF <a href="../types/#message_record">pgmq.message_record</a>
 | qty   | integer        | The number of messages to read from the queue      |
 | max_poll_seconds   | integer        | Time in seconds to wait for new messages to reach the queue. Defaults to 5.      |
 | poll_interval_ms   | integer        | Milliseconds between the internal poll operations. Defaults to 100.      |
-| conditional | jsonb    | Filters the messages by their json content. Defaults to '{}' - no filtering. **This feature is experimental, and the API is subject to change in future releases** |
+| conditional | jsonb    | Filters the messages by their json content. Defaults to '{}' - no filtering. **This feature is experimental, and the API is subject to change in future releases**. See [Conditional Reads](../../conditional-reads.md) |
 
 Example:
 
 ```sql
+select * from pgmq.read_with_poll('my_queue', 1, 1);
 ```
 
 ```text
@@ -1413,8 +1414,10 @@ RETURNS pgmq.metrics_result
 | oldest_msg_age_sec   | integer \| null    | Age of the oldest message in the queue, in seconds   |
 | total_messages   | bigint      | Total number of messages that have passed through the queue over all time   |
 | scrape_time   | timestamp with time zone      | The current timestamp   |
-| queue_visible_length | bigint | Number of messages currently visible (vt <= now) |
+| queue_visible_length | bigint | Number of messages currently visible, including those sent earlier in the same transaction |
 | default_partition_length | bigint \| null | Estimated messages in the default partitions of the queue and its archive, which means partition maintenance is failing for this queue. Null for queues that are not partitioned |
+
+**Note:** `metrics()` reads the whole queue table to compute `queue_length`, `queue_visible_length` and the message ages, so its cost grows with the number of rows in the queue. In one measurement (PGMQ 1.13.2, Postgres 18.7, 2 vCPU VM, insert-only data after `VACUUM ANALYZE`, median of 5 warm runs) it took 6.5 ms at 100k rows, 48 ms at 1M rows and 321 ms at 5M rows. An index on `enqueued_at` does not speed it up: a BRIN index cannot serve `min` and `max`, and a btree index can, but the counts still need a full scan. At 5M rows `metrics()` took 323 ms with a BRIN index and 329 ms with a btree index. On large queues, call it at an interval that matches its cost rather than on every request. See [issue #170](https://github.com/pgmq/pgmq/issues/170) for the measurements.
 
 Example:
 
@@ -1431,6 +1434,8 @@ select * from pgmq.metrics('my_queue');
 
 Get metrics for all existing queues.
 
+**Note:** `metrics_all()` runs `metrics()` once per queue, so the cost described under [metrics](#metrics) applies to every queue it reports.
+
 ```text
 pgmq.metrics_all()
 RETURNS SETOF pgmq.metrics_result
@@ -1446,7 +1451,7 @@ RETURNS SETOF pgmq.metrics_result
 | oldest_msg_age_sec   | integer \| null    | Age of the oldest message in the queue, in seconds   |
 | total_messages   | bigint      | Total number of messages that have passed through the queue over all time   |
 | scrape_time   | timestamp with time zone      | The current timestamp   |
-| queue_visible_length | bigint | Number of messages currently visible (vt <= now) |
+| queue_visible_length | bigint | Number of messages currently visible, including those sent earlier in the same transaction |
 | default_partition_length | bigint \| null | Estimated messages in the default partitions of the queue and its archive, which means partition maintenance is failing for this queue. Null for queues that are not partitioned |
 
 ```sql

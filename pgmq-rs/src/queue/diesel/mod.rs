@@ -369,8 +369,8 @@ macro_rules! diesel_functions {
         {
             let rows = crate::queue::diesel::query::send_batch_topic_query(
                 routing_key,
-                messages,
-                headers,
+                &messages,
+                headers.as_deref(),
                 delay,
             )
             .get_results(executor);
@@ -445,6 +445,8 @@ macro_rules! diesel_functions {
         {
             let rows = crate::queue::diesel::query::list_queues_query().get_results(executor);
             let rows = $transform_result!(rows)?;
+            // Convert `PGMQueueMetaWrapper` to `PGMQueueMeta`
+            let rows = rows.into_iter().map(|row| row.0).collect();
             Ok(rows)
         }
 

@@ -54,7 +54,7 @@ Contains metrics and statistics for a queue.
 | oldest_msg_age_sec | integer  | Age of the oldest message in seconds (null if queue is empty)   |
 | total_messages   | bigint     | Total number of messages that have ever been in the queue   |
 | scrape_time      | timestamp with time zone | Timestamp when metrics were collected   |
-| queue_visible_length | bigint | Number of messages currently visible (vt <= now)   |
+| queue_visible_length | bigint | Number of messages currently visible, including those sent earlier in the same transaction   |
 | default_partition_length | bigint | Estimated messages in the default partitions of the queue and its archive; non-zero means partition maintenance is failing for this queue. Null for queues that are not partitioned   |
 
 Example:

@@ -89,6 +89,7 @@ To update PGMQ versions, follow the instructions in [UPDATING.md](pgmq-extension
 - [Rust](https://github.com/pgmq/pgmq/tree/main/pgmq-rs)
 - [Python](https://github.com/pgmq/pgmq-py)
   - **Documentation**: https://pgmq.github.io/pgmq-py/ 
+  - **Using `tembo-pgmq-python`?** That package is no longer maintained. The Python client is now published as [`pgmq`](https://pypi.org/project/pgmq/). To switch, install `pgmq` and import from `pgmq` instead of `tembo_pgmq_python`. Some methods behave differently, so check the [backward compatibility notes](https://pgmq.github.io/pgmq-py/latest/backward_compatibility/) when you upgrade.
 
 Community
 
@@ -112,6 +113,10 @@ Community
 - [TypeScript (Deno)](https://github.com/tmountain/deno-pgmq)
 - [TypeScript (NodeJs + Prisma)](https://github.com/dvlkv/prisma-pgmq) 
 - [TypeScript (NodeJs + Midway.js)](https://github.com/waitingsong/pgmq-js)
+
+Community tools
+
+- [PGMQ Relay](https://github.com/lightsaway/pgmq-relay) forwards messages from PGMQ queues to Kafka, RabbitMQ, or NATS.
 
 ## SQL Examples
 
